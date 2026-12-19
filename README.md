@@ -1,128 +1,92 @@
 # Ortaq Söre
 
-A campus website for sharing things people only need occasionally: calculators, tools, a tent or a projector.
+A student-built campus resource-sharing and inventory management information system for the intended KBTU student community. Students can access basic university equipment for free, reserve equipment for on-site use, collect consumable supplies without returning them, and share their own items after administrator approval.
 
-**Team:** Saken Ayan and Insar Batyrgeldi
+**Team:** Saken Ayan and Insar Batyrgeldi  
+**Course:** Basics of Information Systems  
+**Live prototype:** https://ortaq-sore.onrender.com  
+**Repository:** https://github.com/Ayan2k6/ortaq-sore  
+**Current deployed branch:** feature/public-hosting
 
-**Course:** Basics of Information Systems
+## Features
 
-**Live site:** https://ortaq-sore.onrender.com
+- KBTU equipment catalogue with quantities, availability, pickup locations, condition and usage type.
+- Portable loans and date-based reservations, on-site use with time slots, and free supplies for permanent collection.
+- Student listings with photos, owner management and administrator moderation before publication.
+- Registration, login, profile, private favourites, search by item/category/place, filters and sorting.
+- Booking request, approval/rejection, pickup, return, status history, in-app notifications and reviews after return.
+- Separate administrator panel with role-protected inventory and listing CRUD, moderation, stock management and institutional booking workflows.
+- Student wish list with proposals, optional reference photos, votes, ranking and administrator planning status.
+- Kazakh / English / Russian (KZ, EN, RU), with stored listing translations and optional auto-translation plus manual editing.
+- Demonstration support page: 545,000 KZT is illustrative; the demo QR does not collect money.
 
-**Repository:** https://github.com/Ayan2k6/ortaq-sore
+This is a university course prototype, not an official KBTU service. Sample catalogue quantities and contributions are illustrative until independently verified by the institution.
 
 ## Run locally
 
-Public hosting uses **Render Free + Turso Free**, with all data and photos in Turso. See [the Render configuration](render.yaml). Production refuses to start without Turso credentials. Local demo accounts are disabled on the public service.
-
-Install Node.js 24 LTS or newer. Open the project folder in VS Code, then run:
+Install Node.js 24 LTS or newer. In the current project folder:
 
 ```sh
 npm start
 ```
 
-Open http://localhost:3000. The server binds to the local computer only. No npm packages, paid APIs or separate database server are required.
-
-For automatic server restarts during editing:
-
-```sh
-npm run dev
-```
-
-For the integration checks:
+Open http://localhost:3000. Local development uses SQLite and does not require a paid API or database server. Optional automatic translation requires an available provider; manual translations work without it. To use automatic restarts, run npm run dev.
 
 ```sh
 npm test
 ```
 
-The VS Code debugger also includes a **Run Ortaq Söre** configuration.
+The latest verified deployment passed 52 tests. The VS Code debugger includes a Run Ortaq Söre configuration. Prepare local sample accounts and items before the exam; the local catalogue and public catalogue are separate databases.
 
-## Demo accounts
+## Production hosting
 
-The local catalog includes sample listings and demo accounts. Create a local account to test the app with your own password. Demo accounts are disabled on the public deployment.
+Render Free + Turso Free: production uses NODE_ENV=production, secure HTTPS cookies and persistent Turso storage, including photos. Production refuses to start without Turso credentials. Never commit API keys, credentials, database files or personal photos. See [render.yaml](render.yaml). Render may cold-start after inactivity; keep a rehearsed local fallback.
 
-Local SQLite data is created in `data/ortaq-sore.sqlite` on first launch. An existing `data/borrowbox.sqlite` file continues to be used. Listings, photos, profiles, favorites and sessions remain after restarting. The database is ignored by Git; each teammate gets a separate local database.
+Local SQLite is created in data/ortaq-sore.sqlite; a pre-existing data/borrowbox.sqlite is supported for compatibility. Local demo accounts are disabled on the public deployment.
 
-## Work split
+### Local administrator setup
 
-Public mode uses `NODE_ENV=production`, private account passwords, HTTPS cookies and Turso. `DATABASE_PATH` is for local development only; Render stores no working database on disk.
-
-Both parts are integrated. Saken Ayan built the catalog and accounts; Insar Batyrgeldi added the lending workflow and administration.
-
-| Saken Ayan: first half | Insar Batyrgeldi: second half |
-| --- | --- |
-| Project structure and SQLite database | Booking requests and date availability |
-| Registration, sign-in and sign-out | Owner approval or rejection of requests |
-| Profile editing | Pickup and return confirmation |
-| Catalog, details, categories and locations | Booking status history and notifications |
-| Search, filters, sorting and pagination | Reviews after a completed loan |
-| Publish, edit, pause and restore listings | Admin panel with CRUD and role checks |
-| Image upload and private favorites | Final integration and full demonstration |
-| Kazakh, English and Russian interface | Translations for the new screens |
-
-Both teammates should understand the database relationships and rehearse the final presentation together. The test suite covers both parts and their integration.
-
-## Current behavior
-
-Visitors can browse items, search and filter. Signed-in members can edit their profile, save items and manage their own listings. Pausing a listing removes it from the public catalog; its owner can restore it.
-
-Photos accept JPG, PNG or WebP up to 2 MB. The server checks the file signature and stores image bytes in SQLite. Default illustrations work offline.
-
-A member can lend their own item and borrow someone else's item. Borrower and owner are use-case roles. The stored account roles are `member` and `admin`; registration always creates a member.
-
-Members can request another member's active item, follow their bookings, read notifications and leave one review after return. Owners approve or decline requests and confirm pickup and return. Both dates are included, in UTC. Pending requests do not reserve dates; approved and picked-up bookings do. Conflicting approvals are rejected inside a SQLite write transaction.
-
-Administrators have a separate panel with listing CRUD, including owner selection, archive and restore. Deletion removes a listing with no booking history; items with history must be archived and keep their owner. This preserves bookings, events and reviews.
-
-### Enable a local administrator
-
-Create a local account, then run this command with the email you used:
+Create a local account, then run the trusted maintenance script with that local account's email:
 
 ```sh
 node server/set-role.js you@example.test admin
 ```
 
-Refresh the page or sign in again to see **Admin**. Public registration and profile editing cannot grant this role. To demote an administrator, use the same command with `member`; it refuses to remove the last administrator. There is no public role-changing endpoint. No demo account receives admin rights automatically.
+Refresh or sign in again. Registration and profile editing cannot grant admin privileges. To demote a local administrator, use member instead; the script refuses to remove the last administrator. Never share credentials or run this against production without explicit authorization.
 
-Existing databases receive four additional tables automatically on startup. Existing accounts, listings, photos, favorites and sessions are retained. See [lending API](docs/LENDING_API.md) and [demo checklist](docs/FINAL_DEMO.md).
+## How the system works
+
+Members may borrow equipment or own a student listing; these are use-case roles of the same account. Only admins manage institutional stock and moderate student listings. Owners manage peer-to-peer requests. Pending requests do not reserve a copy; approval validates dates/time slots and inventory in a write transaction. Normal loans require pickup and return, and reviews require a completed return. A free-supply request uses a unit once its collection is confirmed, without a return. Listings with booking history are archived instead of deleted. Public photos use JPG, PNG or WebP up to 2 MB and are validated by the server.
+
+The schema contains 21 tables and one allocation view. See [database ER diagrams](docs/DATABASE.md). The use-case diagram includes a student borrower, student item owner and KBTU administrator ([PlantUML source](docs/use-cases.puml)).
+
+## Final exam materials
+
+| Material | Link |
+| --- | --- |
+| Project topic, aim, objectives, current model, competitor analysis, SWOT and requirements coverage | [Project brief](docs/PROJECT_BRIEF.md) |
+| Updated Use Case Diagram source | [use-cases.puml](docs/use-cases.puml) |
+| Presentation-ready core ER diagram and full data model | [Database](docs/DATABASE.md) |
+| English demonstration checklist for both students | [Final demonstration](docs/FINAL_DEMO.md) |
+
+The original division of work was Saken Ayan (accounts, catalogue, search, photo upload, listing interface) and Insar Batyrgeldi (booking workflow, availability, notifications, reviews, administration). Both should understand the integrated final system and confirm their individual contribution to later improvements before the exam.
 
 ## Code map
 
-| File or folder | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `server.js` | Local server entry point |
-| `server/app.js` | HTTP routes and item access checks |
-| `server/auth.js` | Password hashing and cookie sessions |
-| `server/db.js` | Database setup and sample records |
-| `server/schema.sql` | Current tables, keys and indexes |
-| `server/http.js` | JSON, field and image validation |
-| `server/lending.js` | Bookings, notifications, reviews and administrator routes |
-| `server/set-role.js` | Trusted local role maintenance |
-| `public/js/app.js` | Screens, forms and user interactions |
-| `public/js/i18n.js` | Language selection and interface text |
-| `public/js/lending-ui.js` | Booking, notification and admin screens |
-| `public/js/lending-messages.js` | English and Russian text for part two |
-| `public/js/api.js` | Browser requests to the server |
-| `public/js/icons.js` | Small interface icons |
-| `public/styles.css` | Responsive page styles |
-| `public/assets/` | Local sample illustrations |
-| `tests/app.test.js` | Server integration checks |
-| `tests/lending.test.js` | Full lending flow, permissions, dates, migration and admin CRUD |
-| `docs/` | Project brief, diagrams and handoff |
+| server.js, server/app.js | HTTP server and catalogue/account routes |
+| server/db.js, server/schema.sql | Data access, additive schema and local demo data |
+| server/auth.js, server/http.js | Auth, sessions and validation |
+| server/lending.js, server/inventory.js | Booking lifecycle, inventory, allocation, admin CRUD |
+| server/wishlist.js | Proposals, voting and persistent reference photos |
+| public/js/app.js, public/js/lending-ui.js, public/js/wishlist-ui.js | Interactive catalogue, lending, admin and wish list |
+| public/js/i18n.js, public/js/kazakh.js | UI translations and language selection |
+| public/styles.css, public/campus-theme.css | Responsive styling and campus colour theme |
+| tests/ | Integration tests |
 
-## Working together
+## Limitations and next steps
 
-Clone this repository into your own folder. Create a branch for each piece of work and open a pull request when it is ready. Do not commit a local database, real passwords or personal photos.
+The prototype has no verified KBTU student identity, email/push delivery, connected payment processor, institutional procurement automation, damage or loss policy, or measured savings. Automated translation may be temporarily unavailable. A real university pilot would require verified institutional inventory, membership checks, collection/accounting procedures, safety and privacy review, regular backups, and hosting suitable for service reliability.
 
-```sh
-git clone https://github.com/Ayan2k6/ortaq-sore.git
-cd ortaq-sore
-git switch -c feature/booking-requests
-```
-
-Before pushing, run `npm test` and check the affected screens in Kazakh, English and Russian.
-
-## Limits of this milestone
-
-The current catalog is a local course prototype. It has no verified campus membership, email delivery, payment, deposit or damage-resolution process. Demo accounts are public and must not be used for an internet deployment. Public hosting would need HTTPS with secure cookies, private deployment credentials, backups and additional abuse controls.
-
-Node.js may print an experimental SQLite warning on Node 24. The app uses its built-in SQLite API. Official reference: https://nodejs.org/docs/latest-v24.x/api/sqlite.html
+Historical documentation about the original BorrowBox milestone may still contain old implementation details; use the final exam materials above and the current source code for the current version.

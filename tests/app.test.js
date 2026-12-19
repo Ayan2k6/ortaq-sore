@@ -495,3 +495,42 @@ test('Gemini uses structured output for missing translations and preserves edite
   assert.equal(result.kk.description, data.kk.description);
   await assert.rejects(translateDraft(draft, { geminiKey: 'mock-key-only', fetchImpl: async () => ({ ok: false, status: 429 }) }), { message: 'translation_limit' });
 });
+
+test('optional wish reference photos are public, validated, saved atomically and survive reopening', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'ortaq-wish-photos-'));
+  t.after(async () => rm(directory, { recursive: true, force: true }));
+  const filename = join(directory, 'wish.sqlite');
+  const first = await start(t, filename);
+  const member = first.client();
+  assert.equal((await member('/api/wishlist', 'POST', { ...pianoWish, imageData: png })).status, 401);
+  await member('/api/auth/register', 'POST', newUser);
+  for (const imageData of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,PGh0bWw+']) {
+    assert.equal((await member('/api/wishlist', 'POST', { ...pianoWish, imageData })).status, 400);
+  }
+  const huge = 'data:image/png;base64,' + Buffer.alloc(2_000_001).toString('base64');
+  assert.equal((await member('/api/wishlist', 'POST', { ...pianoWish, imageData: huge })).status, 413);
+  assert.equal((await member('/api/wishlist')).data.ideas.length, 0);
+  const created = await member('/api/wishlist', 'POST', { ...pianoWish, imageData: png });
+  assert.equal(created.status, 201);
+  assert.equal((await member('/api/wishlist', 'POST', { ...pianoWish, imageData: png })).status, 409);
+  const plain = await member('/api/wishlist', 'POST', { ...pianoWish, title: 'Pool table' });
+  assert.equal(plain.status, 201);
+  const visitor = first.client();
+  const ideas = (await visitor('/api/wishlist')).data.ideas;
+  const idea = ideas.find(row => row.id === created.data.id);
+  assert.equal(ideas.find(row => row.id === plain.data.id).photo_url, null);
+  assert.equal(idea.photo_url, '/media/wish/' + idea.id);
+  assert.equal(Object.hasOwn(idea, 'bytes'), false);
+  const picture = await visitor(idea.photo_url);
+  assert.equal(picture.status, 200);
+  assert.equal(picture.headers.get('content-type'), 'image/png');
+  assert.deepEqual(picture.data, Buffer.from(png.split(',')[1], 'base64'));
+  assert.equal((await visitor('/media/wish/' + plain.data.id)).status, 404);
+  assert.equal((await visitor(idea.photo_url, 'HEAD')).status, 200);
+  await first.close();
+  const second = await start(t, filename);
+  assert.deepEqual((await second.client()(idea.photo_url)).data, picture.data);
+  assert.equal((await second.client()('/api/wishlist')).data.ideas.find(row => row.id === idea.id).photo_url, idea.photo_url);
+  await second.close();
+});
+

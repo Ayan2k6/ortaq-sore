@@ -119,6 +119,13 @@ CREATE TABLE IF NOT EXISTS wishlist (
   CHECK ((format = 'loan' AND location_id IS NULL) OR (format = 'on_site' AND location_id IS NOT NULL))
 );
 
+-- Optional reference photos use the permanent database, not the hosting filesystem.
+CREATE TABLE IF NOT EXISTS wishlist_photos (
+  wish_id INTEGER PRIMARY KEY REFERENCES wishlist(id) ON DELETE CASCADE,
+  mime_type TEXT NOT NULL CHECK (mime_type IN ('image/png', 'image/jpeg', 'image/webp')),
+  bytes BLOB NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS wishlist_votes (
   wish_id INTEGER NOT NULL REFERENCES wishlist(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -174,4 +181,5 @@ CREATE VIEW IF NOT EXISTS campus_all_allocations AS
   SELECT booking_id, unit_number FROM campus_allocations
   UNION ALL
   SELECT booking_id, unit_number FROM campus_extra_allocations;
+
 

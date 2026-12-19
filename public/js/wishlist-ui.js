@@ -7,6 +7,7 @@ const messages = {
     intro: 'Қажет заттарды ұсынып, пайдаланғыңыз келетін заттарға дауыс беріңіз. Дауыс саны ҚБТУ-ға қай затты алдымен сатып алу керегін анықтауға көмектеседі.',
     propose: 'Зат ұсыну', demand: 'Дауыс саны бойынша ұсыныстар', decisions: 'Жоспарланған және қолжетімді заттар',
     noIdeas: 'Кампусқа қажет алғашқы затты ұсыныңыз.',
+    photo: 'Үлгі фотосурет (міндетті емес)', photoHint: 'JPG, PNG немесе WebP, 2 МБ-қа дейін. Фотосурет барлық пайдаланушыға көрінеді.', photoAlt: 'Ұсынылған заттың фотосуреті',
     onSite: 'Сол жерде пайдалану', loan: 'Уақытша алып, қайтару', format: 'Затты пайдалану тәсілі',
     onSiteHint: 'Студенттер кампуста сол жерде пайдалана алатын кез келген затты ұсыныңыз. Мысалы, пианино, бильярд үстелі немесе ойын автоматы.',
     venue: 'Кампустағы орны', room: 'Бөлме немесе аймақ', roomHint: 'Мысалы, бірінші қабаттағы демалыс бөлмесі',
@@ -19,6 +20,7 @@ const messages = {
     title: 'Student wish list', intro: 'Suggest equipment and vote for what you would use. KBTU can use the ranking to decide what to buy next.',
     propose: 'Suggest an item', demand: 'Ideas ranked by votes', decisions: 'Planned and available',
     noIdeas: 'Be the first to suggest something for campus.',
+    photo: 'Reference photo (optional)', photoHint: 'JPG, PNG or WebP, up to 2 MB. The image will be visible to everyone.', photoAlt: 'Reference photo of the suggested item',
     onSite: 'Use on site', loan: 'Borrow and return', format: 'How students would use it',
     onSiteHint: 'Suggest anything students can use on campus, such as a piano, pool table or arcade machine.',
     venue: 'Campus location', room: 'Room or area', roomHint: 'Example: ground-floor recreation room',
@@ -31,6 +33,7 @@ const messages = {
     title: 'Список пожеланий студентов', intro: 'Предлагайте вещи и голосуйте за то, чем будете пользоваться. Рейтинг поможет КБТУ решить, что закупить в первую очередь.',
     propose: 'Предложить вещь', demand: 'Идеи по числу голосов', decisions: 'Запланировано и доступно',
     noIdeas: 'Предложите первую вещь для кампуса.',
+    photo: 'Фото для примера (необязательно)', photoHint: 'JPG, PNG или WebP, до 2 МБ. Фотографию увидят все пользователи.', photoAlt: 'Фото предложенной вещи',
     onSite: 'На месте', loan: 'Взять и вернуть', format: 'Как пользоваться вещью',
     onSiteHint: 'Предложите любую вещь, которой студенты смогут пользоваться на месте в кампусе, например пианино, бильярдный стол или игровой автомат.',
     venue: 'Место в кампусе', room: 'Кабинет или зона', roomHint: 'Например, комната отдыха на первом этаже',
@@ -43,6 +46,18 @@ const messages = {
 
 const msg = key => messages[language][key];
 const wishError = error => msg(error.message) || errorMessage(error.message);
+
+async function photoData(file) {
+  if (!file || !file.size) return undefined;
+  if (file.size > 2_000_000) throw new Error('image_too_large');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('invalid_image');
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('invalid_image'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export function createWishlistUI({ state, escape, option, button, authDialog, openDialog, closeDialog, toast }) {
   let ideas = [];
@@ -63,7 +78,8 @@ export function createWishlistUI({ state, escape, option, button, authDialog, op
       'data-id="' + idea.id + '" aria-pressed="' + Boolean(idea.voted) + '" aria-label="' + escape(msg(idea.voted ? 'unvote' : 'vote') + ' · ' + idea.title) + '"') : '';
     const manageControl = state.user?.role === 'admin'
       ? button(msg('manage'), 'wish-manage', 'button secondary', 'data-id="' + idea.id + '"') : '';
-    return '<article class="wish-card"><div class="wish-copy"><div class="wish-tags"><span>' +
+    const photo = idea.photo_url ? '<img class="wish-photo" src="' + escape(idea.photo_url) + '" alt="' + escape(msg('photoAlt') + ': ' + idea.title) + '" loading="lazy" decoding="async">' : '';
+    return '<article class="wish-card">' + photo + '<div class="wish-copy"><div class="wish-tags"><span>' +
       msg(idea.format === 'on_site' ? 'onSite' : 'loan') + '</span>' +
       (!open ? '<span>' + msg(idea.status) + '</span>' : '') +
       '</div><h3>' + escape(idea.title) + '</h3><p>' + escape(idea.description) + '</p>' +
@@ -114,7 +130,9 @@ export function createWishlistUI({ state, escape, option, button, authDialog, op
         '<label>' + t('description') + '<textarea name="description" rows="3" minlength="10" maxlength="600" required></textarea></label>' +
         '<label>' + msg('format') + '<select name="format">' +
         option('loan', msg('loan'), 'loan') + option('on_site', msg('onSite'), 'loan') + '</select></label>' +
-        locationField('', true);
+        locationField('', true) +
+        '<label class="upload-label">' + msg('photo') + '<input name="wish_photo" type="file" accept="image/png,image/jpeg,image/webp"><small>' + msg('photoHint') + '</small></label>' +
+        '<img class="photo-preview hidden" id="wish-photo-preview" alt="' + msg('photoAlt') + '">';
     openDialog('<div class="dialog-heading"><h2 id="dialog-title">' + msg(manage ? 'manage' : 'propose') + '</h2>' +
       (manage ? '<p>' + escape(idea.title) + '</p>' : '') + '</div>' +
       '<form id="wish-form" class="stack-form" data-id="' + (idea?.id || '') + '">' + fields +
@@ -122,9 +140,30 @@ export function createWishlistUI({ state, escape, option, button, authDialog, op
       (manage ? t('saveChanges') : msg('propose')) + '</button></form>');
   }
 
-  function change(element) {
+  async function change(element) {
     const wishForm = element.form;
     if (wishForm?.id !== 'wish-form') return;
+    if (element.name === 'wish_photo') {
+      const preview = wishForm.querySelector('#wish-photo-preview');
+      const feedback = wishForm.querySelector('.form-error');
+      const file = element.files[0];
+      preview.classList.add('hidden');
+      preview.removeAttribute('src');
+      feedback.textContent = '';
+      try {
+        const data = await photoData(file);
+        if (data && element.files[0] === file && wishForm.isConnected) {
+          preview.src = data;
+          preview.classList.remove('hidden');
+        }
+      } catch (error) {
+        if (element.files[0] === file && wishForm.isConnected) {
+          element.value = '';
+          feedback.textContent = wishError(error);
+          toast(wishError(error));
+        }
+      }
+    }
     if (element.name === 'format') {
       const onSite = element.value === 'on_site';
       const field = wishForm.elements.location_id;
@@ -177,6 +216,9 @@ export function createWishlistUI({ state, escape, option, button, authDialog, op
     const body = Object.fromEntries(new FormData(formElement));
     const id = formElement.dataset.id;
     try {
+      const imageData = await photoData(body.wish_photo);
+      delete body.wish_photo;
+      if (imageData) body.imageData = imageData;
       await api(id ? '/api/wishlist/' + id : '/api/wishlist', { method: id ? 'PATCH' : 'POST', body });
       if (formElement.isConnected) closeDialog();
       await load();
@@ -191,3 +233,4 @@ export function createWishlistUI({ state, escape, option, button, authDialog, op
 
   return { shell, load, action, change, submit };
 }
+

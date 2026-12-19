@@ -88,10 +88,10 @@ function catalog() {
   return `${scope === 'campus' ? hero() : ''}<section id="collection" class="collection ${scope !== 'campus' ? 'inner-collection' : ''}">
     <div class="section-heading"><div><p class="eyebrow section-kicker">ORTAQ SÖRE / ${t('collectionLabel')}</p><h2>${t(title)}</h2><p>${t(subtitle)}</p></div>${scope === 'mine' ? button(`${icon('plus')}${t('lend')}`, 'new', 'button primary') : ''}</div>
     ${scope === 'campus' && state.heroItems.some(item => item.title.startsWith('Пример · ')) ? `<p class="sample-notice">${t('sampleStock')}</p>` : ''}
-    ${searchBar()}<div class="category-tabs" aria-label="${t('category')}">
+    ${searchBar()}${scope === 'giveaways' ? '' : `<div class="category-tabs" aria-label="${t('category')}">
       ${button(`${icon('box')}${t('all')}`, 'category', `category-tab ${!state.category ? 'active' : ''}`, 'data-id="" aria-pressed="' + !state.category + '"')}
       ${state.meta.categories.map(category => button(`${icon(category.slug)}${escape(localized(category))}`, 'category', `category-tab ${String(category.id) === state.category ? 'active' : ''}`, `data-id="${category.id}" aria-pressed="${String(category.id) === state.category}"`)).join('')}
-    </div><div id="search-facets"></div>
+    </div>`}<div id="search-facets"${scope === 'giveaways' ? ' style="margin-top: 24px"' : ''}></div>
     <div class="catalog-layout">${filters()}<div class="catalog-main"><div class="results-toolbar"><span id="result-count" role="status" aria-live="polite"></span><label>${t('sort')}<select data-filter="sort" aria-label="${t('sort')}">${option('newest', t('newest'), state.sort)}${option('title', t('alphabetical'), state.sort)}</select></label></div>
       <div id="items" class="item-grid" aria-busy="true"></div><div id="pagination" class="pagination"></div></div></div></section>`;
 }
@@ -127,7 +127,7 @@ async function loadItems() {
   const params = new URLSearchParams({ lang: language });
   if (['campus', 'giveaways', 'explore'].includes(scope)) params.set('channel', scope === 'explore' ? 'student' : 'campus');
   for (const key of ['q', 'category', 'location', 'condition', 'format', 'sort', 'page']) if (state[key]) params.set(key, state[key]);
-  if (scope === 'giveaways') params.set('format', 'giveaway');
+  if (scope === 'giveaways') { params.set('format', 'giveaway'); params.delete('category'); }
   const endpoint = scope === 'mine' ? '/api/my/items' : scope === 'saved' ? '/api/favorites' : '/api/items';
   try {
     const [data, facets] = await Promise.all([api(`${endpoint}?${params}`), api(`/api/search?q=${encodeURIComponent(state.q)}`)]);
@@ -136,7 +136,7 @@ async function loadItems() {
     state.items = data.items; state.total = data.total;
     renderItems();
     const facetElement = document.querySelector('#search-facets');
-    facetElement.innerHTML = [['categories', 'relatedCategories', 'category'], ['locations', 'relatedLocations', 'location']].map(([key, label, action]) => facets[key].length ? `<div class="search-facet"><span>${t(label)}</span>${facets[key].map(row => button(escape(localized(row)), 'facet', 'facet-chip', `data-filter-key="${action}" data-id="${row.id}"`)).join('')}</div>` : '').join('');
+    facetElement.innerHTML = [['categories', 'relatedCategories', 'category'], ['locations', 'relatedLocations', 'location']].filter(([, , action]) => scope !== 'giveaways' || action !== 'category').map(([key, label, action]) => facets[key].length ? `<div class="search-facet"><span>${t(label)}</span>${facets[key].map(row => button(escape(localized(row)), 'facet', 'facet-chip', `data-filter-key="${action}" data-id="${row.id}"`)).join('')}</div>` : '').join('');
   } catch (error) {
     if (version !== state.searchVersion) return;
     target.setAttribute('aria-busy', 'false');
@@ -156,6 +156,16 @@ function support() {
   return `<section class="about-page" aria-labelledby="support-title">
     <h1 id="support-title">${t('supportTitle')}</h1>
     <p class="about-intro">${t('supportIntro')}</p>
+    ${!donation ? `<section class="support-total" aria-labelledby="support-total-title">
+      <div class="support-total-main">
+        <div class="support-total-icon" aria-hidden="true">${icon('heart')}</div>
+        <div>
+          <h2 id="support-total-title">${t('supportDemoTotal')}</h2>
+          <p class="support-total-amount">${new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(545000)} <span>₸</span></p>
+        </div>
+      </div>
+      <p class="support-total-caption">${t('supportDemoTotalNote')}</p>
+    </section>` : ''}
     <div class="community-note">${icon('heart')}<div>
       ${donation ? `<h2>${t('supportRecipient')}</h2><p>${escape(donation.recipient)}</p>
         ${goal ? `<p><strong>${t('supportGoal')}</strong> ${escape(goal)}</p>` : ''}`
