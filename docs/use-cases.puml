@@ -8,29 +8,21 @@ actor "KBTU administrator" as Admin
 
 rectangle "Ortaq Söre" {
   usecase "Sign in / manage profile" as Account
-  usecase "Search items, categories
-and pickup locations" as Search
+  usecase "Search items, categories\nand pickup locations" as Search
   usecase "View and save equipment" as Save
   usecase "Request a loan" as Loan
   usecase "Reserve an on-site time slot" as Visit
-  usecase "Request free supplies
-(no return)" as Giveaway
+  usecase "Request free supplies\n(no return)" as Giveaway
   usecase "Track bookings and notifications" as Track
   usecase "Leave a review after return" as Review
-  usecase "Suggest resources / vote
-(optional reference photo)" as Wish
-  usecase "Submit or edit a personal
-listing with photo" as Submit
-  usecase "Approve or decline
-booking requests" as Decide
+  usecase "Suggest resources / vote\n(optional reference photo)" as Wish
+  usecase "Submit or edit a personal\nlisting with photo" as Submit
+  usecase "Approve or decline\nbooking requests" as Decide
   usecase "Confirm pickup / return" as Handover
-  usecase "Manage KBTU equipment
-and stock (CRUD)" as Inventory
-  usecase "Approve or reject
-student listings" as Moderate
+  usecase "Manage KBTU equipment\nand stock (CRUD)" as Inventory
+  usecase "Approve or reject\nstudent listings" as Moderate
   usecase "Confirm free-supply collection" as Collect
-  usecase "Manage wish status
-and fixed campus location" as Plan
+  usecase "Manage wish status\nand fixed campus location" as Plan
 }
 
 Borrower --> Account
