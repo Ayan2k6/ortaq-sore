@@ -1,75 +1,78 @@
-# BorrowBox project brief
+# Ortaq Söre — final project brief
 
-## Topic
+**Course:** Basics of Information Systems  
+**Team:** Saken Ayan and Insar Batyrgeldi  
+**Topic:** Ortaq Söre — a campus resource-sharing and inventory management information system for KBTU students.
 
-BorrowBox: a web-based campus platform for lending and borrowing everyday items.
+**Live prototype:** https://ortaq-sore.onrender.com  
+**Repository:** https://github.com/Ayan2k6/ortaq-sore (feature/public-hosting)
 
 ## Problem and aim
 
-A student may need a calculator for one exam or a projector for one presentation. Buying the item can be unnecessary when another student already has one they are willing to lend. BorrowBox aims to make those items easier to find within one campus.
+Students sometimes need a calculator, power bank, microphone, study supplies or recreational equipment only for a short time. Buying everything individually can be unnecessary. Ortaq Söre aims to make useful resources easier to access by combining a university-managed inventory with moderated student-to-student sharing. The university is the intended provider of basic equipment and consumables; the platform also lets students propose new shared resources.
 
-This is the project hypothesis. We have not conducted a user survey or measured financial or environmental savings.
+This is a student-built prototype, not an official KBTU service. Actual university stock, financial savings and adoption have not been independently measured.
 
-## Objectives
+## Objectives (5)
 
-1. Give members a searchable catalog with categories, pickup locations and clear item descriptions.
-2. Let owners publish and manage their own listings with photos.
-3. Provide English and Russian interface text and accessible forms.
-4. Track booking requests, approval, pickup and return with date availability checks.
-5. Give administrators listing CRUD with server-side role checks.
+1. Provide a searchable KBTU equipment catalogue with quantities, conditions, pickup places and usage types.
+2. Support free loans, reservations for equipment used on campus, and permanent collection of consumable supplies.
+3. Enable students to submit personal listings with photos, subject to administrator review, and track borrowing, handover, returns, notifications and reviews.
+4. Give administrators role-protected inventory and listing CRUD, moderation, booking approval and student wish management.
+5. Offer Kazakh, English and Russian UI, with a student wish list, optional reference photos and voting to inform future equipment purchases.
 
-## Competitive analysis
+## Current solution
 
-| Service | Existing approach | Difference in the proposed BorrowBox scope |
+- **KBTU equipment:** the admin creates and manages institutional items, stock quantities and locations. Portable items can be borrowed; stationary resources can be reserved for on-site use.
+- **Take for free:** students request a consumable (e.g. pens, notebooks, pencils or A4 paper), collect one approved unit and do not return it. A collected unit reduces available stock.
+- **Student listings:** members submit personal items; submissions and material edits require admin approval before appearing publicly. The owner manages requests and handovers for approved student listings.
+- **Wish list:** signed-in students suggest loan or on-site resources, optionally upload a public reference photo and vote once per proposal. The ranking helps the administrator decide what to plan or mark available; it does not automatically buy products.
+- **Support:** a demonstration amount of 545,000 KZT and a demo QR illustrate a possible fundraising page. No actual contributions, purchase transactions or payment processing are claimed.
+
+## Competitive analysis (2 competitors)
+
+| Service | Published service model | Our proposed differentiation |
 | --- | --- | --- |
-| Peerby | People lend, borrow and rent goods from people nearby; its website describes requesting an item, checking availability and booking | BorrowBox starts with one campus, campus pickup locations and free lending |
-| Library of Things | Members reserve useful items and collect them from local kiosks | BorrowBox uses members' own items and direct handovers rather than a centrally held inventory |
+| Peerby | Nearby people lend, borrow or rent items; members search and make requests. | Designed for a single university campus; institutional stock and free supplies alongside moderated peer listings. |
+| Library of Things | Users reserve and rent household equipment, collect it from local kiosks and return it. | Free access for the intended student community, on-site reservations, consumables without return, and student-driven wish voting. |
+| Ortaq Söre | A course prototype combining shared inventory, peer sharing, bookings and student feedback. | Campus-specific locations and KZ/EN/RU interface; administrator manages stock and listing approval. |
 
-Sources checked on 10 December 2026:
+Official sources reviewed on 20 December 2026:
+- [Peerby](https://www.peerby.com/en-us)
+- [Library of Things: How borrowing works](https://www.libraryofthings.co.uk/how-borrowing-works)
 
-- Peerby: https://www.peerby.com/en-us
-- Library of Things: https://www.libraryofthings.co.uk/how-borrowing-works
+The comparison describes published models, not measured market performance or proof that the prototype is superior.
 
-These comparisons describe the services' published workflows. They do not establish that BorrowBox has lower costs, better safety or greater adoption.
-
-## SWOT
+## SWOT analysis
 
 | Strengths | Weaknesses |
 | --- | --- |
-| Small campus scope; clear item categories; free lending; local pickup; two interface languages | Limited inventory at launch; trust depends on participants; manual handovers; no verified campus identity in the prototype |
+| Campus-focused; free access model; three languages; distinct loan, on-site and giveaway flows; inventory and moderation. | Prototype with illustrative inventory; no verified KBTU identity, payment system or damage-resolution policy; free hosting can sleep. |
 
 | Opportunities | Threats |
 | --- | --- |
-| A pilot with a student club; shared study supplies; collaboration with a residence or library | Late returns; damage or loss; misleading listings; low participation; competing informal chats |
+| Pilot with a library or student club; use ranked wishes to guide purchases; expand stock and pickup points; reduce unnecessary purchases. | Lost or damaged items, late returns, false listings, low participation, hosting or database outages, limited funding. |
 
-## Current milestone
+## Architecture and actors
 
-Saken Ayan's part includes accounts, profiles, catalog search, categories and pickup locations, item descriptions, image uploads, private favorites, listing management and English/Russian interface text.
+Browser UI (JavaScript, HTML/CSS) → Node.js 24 HTTP API → local SQLite or persistent Turso/libSQL database in production. Hosted on Render Free over HTTPS. The server validates permissions, input, booking availability and photos; translations use stored KZ/EN/RU data. Optional automated translation can fail, so manual translations remain available.
 
-Insar Batyrgeldi's part implements bookings, date conflicts, approvals, pickup and return states, notifications, reviews and listing CRUD in the admin panel. Both parts are integrated. See FINAL_DEMO.md for the joint scenario and LENDING_API.md for the rules.
+Three principal use-case actors: student borrower, student item owner and KBTU administrator. A visitor can also browse public data. The two student actors are use-case roles of the same member account; only administrator is a separate server-checked role.
 
-## Exam requirements and ownership
+## Exam requirement coverage
 
-| Requirement | Status or responsibility |
+| Requirement | Evidence |
 | --- | --- |
-| Topic, aim and 3–5 objectives | Drafted here; adapt into the joint presentation |
-| Competitive analysis of 2–3 services | Two official service sources above |
-| SWOT | Drafted above |
-| Use-case diagram: 3 actors and 5+ cases | Implemented use cases in use-cases.puml |
-| ER diagram: 5+ entities with PK and FK | Current database diagram in DATABASE.md |
-| Working version with more than 5 functions | Accounts, catalog, listings, search, favorites, bookings, lending, reviews, notifications and administration |
-| At least two languages | English and Russian across both parts |
-| Search across 2–3 entity types | Items, categories and pickup locations |
-| Admin panel with CRUD and role-based access | Implemented for listings; role checked on every admin request |
+| Topic, aim, 3–5 objectives, 2–3 competitors and SWOT | This brief; adapt into the English presentation. |
+| Use Case Diagram: 3+ actors, 5+ use cases | [use-cases.puml](use-cases.puml) |
+| ER Diagram: 5+ entities with PK and FK | [DATABASE.md](DATABASE.md), actual schema in server/schema.sql |
+| More than 5 working functionalities | Accounts, profile, search, favourites, photos, catalogue, bookings, stock, moderation, notifications, reviews, wish voting, admin CRUD. |
+| At least 2 UI languages | Kazakh (KZ), English (EN), Russian (RU). |
+| Search across 2–3 entities | Items, categories and pickup locations. |
+| Admin CRUD and role-based access | Separate admin panel; server checks administrator role; inventory and listings support create, read, update, delete/archive. |
 
-The final demo includes both the borrowing workflow and administrator listing CRUD. Automated checks run with npm test. See FINAL_DEMO.md for the presentation walkthrough.
+The latest verified deployment passed 52 automated tests. Demonstrate the actual flows during the exam; tests do not replace a live demonstration. See [FINAL_DEMO.md](FINAL_DEMO.md).
 
-## Short introduction for Saken
+## Team contributions
 
-"Hello, we are Saken Ayan and Insar Batyrgeldi. Our project is BorrowBox. It helps students find useful items that other people on campus are willing to lend.
-
-For example, someone may need a scientific calculator for one exam. Another student may have one they are not using. Our idea is to make that exchange easier to arrange.
-
-My part covers accounts, the catalog, search, item listings, photographs and the interface in English and Russian. I will show how a member adds an item, finds it through search and manages the listing. Insar is responsible for the booking and return workflow and the admin panel."
-
-Insar's introduction: "My part follows the item after someone finds it. I will send a booking request, show how its owner approves it and confirms pickup and return, then leave a review. I will also show notifications and the administrator's listing controls. The server checks dates, status transitions and permissions for every action."
+Original split: Saken Ayan developed accounts, profiles, catalogue, search, photos and listing UI; Insar Batyrgeldi implemented bookings, date conflicts, lifecycle, notifications, reviews and administration. Both should explain the integrated final version, including the later campus inventory, wish list and public-hosting enhancements. Confirm individual contribution details together before the presentation.
