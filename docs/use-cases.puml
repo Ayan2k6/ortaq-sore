@@ -1,44 +1,64 @@
 @startuml
-title BorrowBox: full-system use cases
+title Ortaq Söre — system use cases
 left to right direction
-actor Borrower
-actor "Item owner" as Owner
-actor Administrator as Admin
+skinparam packageStyle rectangle
+actor "Student borrower" as Borrower
+actor "Student item owner" as Owner
+actor "KBTU administrator" as Admin
 
-rectangle BorrowBox {
-  usecase "Sign in and edit profile\n[part 1]" as Account
-  usecase "Search items, categories\nand pickup places [part 1]" as Search
-  usecase "View item details\n[part 1]" as Details
-  usecase "Save an item\n[part 1]" as Save
-  usecase "Publish or edit a listing\n[part 1]" as Publish
-  usecase "Pause or restore a listing\n[part 1]" as Pause
-  usecase "Request or cancel a booking\n[part 2]" as Request
-  usecase "Approve or reject a request\n[part 2]" as Approve
-  usecase "Confirm pickup and return\n[part 2]" as Return
-  usecase "Leave a review after return\n[part 2]" as Review
-  usecase "Create, inspect, edit, archive\nand delete listings [part 2]" as Manage
-  usecase "Read notifications and\nbooking history [part 2]" as Notice
+rectangle "Ortaq Söre" {
+  usecase "Sign in / manage profile" as Account
+  usecase "Search items, categories
+and pickup locations" as Search
+  usecase "View and save equipment" as Save
+  usecase "Request a loan" as Loan
+  usecase "Reserve an on-site time slot" as Visit
+  usecase "Request free supplies
+(no return)" as Giveaway
+  usecase "Track bookings and notifications" as Track
+  usecase "Leave a review after return" as Review
+  usecase "Suggest resources / vote
+(optional reference photo)" as Wish
+  usecase "Submit or edit a personal
+listing with photo" as Submit
+  usecase "Approve or decline
+booking requests" as Decide
+  usecase "Confirm pickup / return" as Handover
+  usecase "Manage KBTU equipment
+and stock (CRUD)" as Inventory
+  usecase "Approve or reject
+student listings" as Moderate
+  usecase "Confirm free-supply collection" as Collect
+  usecase "Manage wish status
+and fixed campus location" as Plan
 }
 
 Borrower --> Account
 Borrower --> Search
-Borrower --> Details
 Borrower --> Save
-Borrower --> Request
+Borrower --> Loan
+Borrower --> Visit
+Borrower --> Giveaway
+Borrower --> Track
 Borrower --> Review
-Borrower --> Notice
+Borrower --> Wish
 Owner --> Account
-Owner --> Publish
-Owner --> Pause
-Owner --> Approve
-Owner --> Return
-Owner --> Notice
+Owner --> Submit
+Owner --> Decide
+Owner --> Handover
+Owner --> Track
 Admin --> Account
-Admin --> Manage
+Admin --> Inventory
+Admin --> Moderate
+Admin --> Decide
+Admin --> Handover
+Admin --> Collect
+Admin --> Plan
+Admin --> Track
 
-note bottom of BorrowBox
-One member can act as borrower and item owner.
-Administrator requires a separate server-checked permission.
-All shown cases are implemented. Only the owner confirms handovers.
+note bottom of Inventory
+Students may be both borrowers and owners with the member role.
+Student listings require review; admin manages institutional stock.
+Real payments are not implemented in the prototype.
 end note
 @enduml
