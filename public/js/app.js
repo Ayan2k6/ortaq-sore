@@ -156,6 +156,16 @@ function support() {
   return `<section class="about-page" aria-labelledby="support-title">
     <h1 id="support-title">${t('supportTitle')}</h1>
     <p class="about-intro">${t('supportIntro')}</p>
+    ${!donation ? `<section class="support-total" aria-labelledby="support-total-title">
+      <div class="support-total-main">
+        <div class="support-total-icon" aria-hidden="true">${icon('heart')}</div>
+        <div>
+          <h2 id="support-total-title">${t('supportDemoTotal')}</h2>
+          <p class="support-total-amount">${new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(545000)} <span>₸</span></p>
+        </div>
+      </div>
+      <p class="support-total-caption">${t('supportDemoTotalNote')}</p>
+    </section>` : ''}
     <div class="community-note">${icon('heart')}<div>
       ${donation ? `<h2>${t('supportRecipient')}</h2><p>${escape(donation.recipient)}</p>
         ${goal ? `<p><strong>${t('supportGoal')}</strong> ${escape(goal)}</p>` : ''}`
