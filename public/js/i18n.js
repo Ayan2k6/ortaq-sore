@@ -400,3 +400,11 @@ export const localized = (row, prefix = 'name') => catalogLabel(row, language, p
 export const itemTitle = title => catalogTitle(title, language);
 export const itemDescription = item => catalogDescription(item, language);
 
+
+
+// Preview of the fundraising summary while real payments are disabled.
+for (const [lang, copy] of Object.entries({
+  kk: { supportDemoTotal: 'Студенттер жинаған қаражат (демо)', supportDemoTotalNote: 'Бұл сома мысал ретінде көрсетілген. Нақты жарналар әзірге қабылданбайды.' },
+  en: { supportDemoTotal: 'Student contributions (demo)', supportDemoTotalNote: 'Illustrative amount. Actual contributions are not being accepted yet.' },
+  ru: { supportDemoTotal: 'Собрано студентами (демо)', supportDemoTotalNote: 'Сумма указана для примера. Реальные взносы пока не принимаются.' },
+})) Object.assign(messages[lang], copy);
